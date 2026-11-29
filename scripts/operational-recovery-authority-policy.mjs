@@ -211,6 +211,33 @@ export function evaluateOperationalRecoveryAuthority(source) {
     /uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@(?![0-9a-f]{40}\b)/,
     "scheduled workflow contains a mutable action reference",
   );
+  for (const token of [
+    "      - name: Verify bounded recovery evidence",
+    "        if: ${{ success() }}",
+    "test -s artifacts/container-recovery/result.json",
+    "test -s artifacts/container-recovery/backup-digests.sha256",
+    "test -s artifacts/container-recovery/source-migration.log",
+    "test -s artifacts/container-recovery/restored-migration.log",
+    "      - name: Preserve failure diagnostics",
+    "        if: ${{ failure() }}",
+    "steps.build_migration_image.outcome",
+    "steps.execute_restore.outcome",
+    "failure-context.txt",
+    "        if: ${{ always() && hashFiles('artifacts/container-recovery/**') != '' }}",
+  ]) {
+    requireText(
+      failures,
+      workflow,
+      token,
+      `scheduled recovery is missing bounded evidence/failure contract token: ${token}`,
+    );
+  }
+  reject(
+    failures,
+    workflow,
+    /- name: Upload bounded recovery evidence\n\s+if: \$\{\{\s*always\(\)\s*\}\}/,
+    "recovery evidence upload must be conditional on an existing artifact",
+  );
   reject(failures, workflow, /permissions:\s*\n\s+contents:\s+write/, "workflow must not write contents");
   reject(failures, workflow, /continue-on-error:\s*true/, "recovery failures must fail closed");
   reject(failures, workflow, /\n\s+GITHUB_SHA:/, "reserved GitHub environment variables must not be overridden");

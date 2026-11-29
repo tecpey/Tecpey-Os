@@ -71,6 +71,7 @@ jobs:
         run: npm run test:ops-recovery-authority
 
       - name: Build exact migration image
+        id: build_migration_image
         env:
           RECOVERY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: >-
@@ -85,14 +86,39 @@ jobs:
           .
 
       - name: Execute isolated PostgreSQL and Redis restore
+        id: execute_restore
         env:
           RECOVERY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TECPEY_RECOVERY_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TECPEY_RECOVERY_RTO_SECONDS: '300'
         run: bash scripts/test-container-volume-recovery.sh "tecpey-recovery:$RECOVERY_SHA"
 
+      - name: Verify bounded recovery evidence
+        if: ${{ success() }}
+        run: |
+          test -s artifacts/container-recovery/result.json
+          test -s artifacts/container-recovery/backup-digests.sha256
+          test -s artifacts/container-recovery/source-migration.log
+          test -s artifacts/container-recovery/restored-migration.log
+
+      - name: Preserve failure diagnostics
+        if: ${{ failure() }}
+        env:
+          RECOVERY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BUILD_OUTCOME: ${{ steps.build_migration_image.outcome }}
+          RESTORE_OUTCOME: ${{ steps.execute_restore.outcome }}
+        run: |
+          mkdir -p artifacts/container-recovery
+          {
+            printf 'source_sha=%s\n' "$RECOVERY_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'run_attempt=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'build_image_outcome=%s\n' "$BUILD_OUTCOME"
+            printf 'restore_outcome=%s\n' "$RESTORE_OUTCOME"
+          } > artifacts/container-recovery/failure-context.txt
+
       - name: Upload bounded recovery evidence
-        if: ${{ always() }}
+        if: ${{ always() && hashFiles('artifacts/container-recovery/**') != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: operational-recovery-${{ github.event.pull_request.head.sha || github.sha }}

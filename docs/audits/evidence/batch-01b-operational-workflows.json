@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "evidenceId": "batch-01b-operational-workflows",
   "reviewBatch": 1,
-  "reviewedAt": "2026-10-07",
-  "reviewMethod": "Complete line-by-line semantic review of five Batch 1 operational workflow and production supply-chain authority files, including trigger coverage, exact-head checkout, permission scope, action pinning, release dependencies, vulnerability enforcement, recovery evidence, immutable identity propagation, failure behavior and permanent negative-test coverage.",
+  "reviewedAt": "2026-11-29",
+  "reviewMethod": "Exact-blob, line-by-line semantic re-review of Batch 1 operational workflows and host supply-chain policy, including Alpine package availability, exact-head trigger coverage, evidence-preserving failure paths, read-only permissions, image provenance and deployment boundaries; CI remains the required executable confirmation.",
   "residualRisks": [
     {
       "id": "B01B-RISK-001",
@@ -30,20 +30,22 @@
   "files": [
     {
       "path": ".github/workflows/container-supply-chain.yml",
-      "gitObjectId": "7ff49c329de23f6337e7b915d75162123855b1fd",
-      "sha256": "60fd6bf37339eb8e672cb4f7ba7741f87cc10c4f0c64e87a93718c8bae2436d3",
-      "lines": 328,
+      "gitObjectId": "6402885f98cd8e26d02a69f23f66e8dba45ccff1",
+      "sha256": "550f19272a46e904e7b7efb6933913687cfbcddda4910d6c4a164adccb6c237b",
+      "lines": 389,
       "reviewedRanges": [
         {
           "startLine": 1,
-          "endLine": 328
+          "endLine": 389
         }
       ],
       "findingDisposition": "confirmed-findings-recorded",
       "reviewNotes": [
         "2026-10-07: exact-head static re-review at the current reviewed workflow blob; the prior rollback-repair commit 71ad1fada7b28a670de117eaf44f7a98382c9343 is superseded by the current evidence record. The workflow is a canonical 3-job Container Supply Chain structure with unconditional pull_request coverage, main-push publication, read-only default permissions, exact-head checkout, commit-pinned actions, fail-closed vulnerability gating, immutable rollback evidence binding and publication dependency on verify+recovery.",
         "2026-10-07: rollback recovery was repaired to consume docs/launch/generated/runtime-image-digest-evidence-20260826.json, derive the governed release SHA and image digest, verify the pulled GHCR RepoDigest equals the governed digest, verify the artifact-baked commit, and retain the immutable rollback evidence before the provenance-bound rollback drill. Historical source reconstruction and mutable latest/main rollback tags remain prohibited.",
-        "2026-10-07: the workflow blob recorded above is the canonical file under review; exact-head CI remains the execution authority and this evidence record does not claim successful workflow execution until the exact-head jobs complete successfully."
+        "2026-10-07: the workflow blob recorded above is the canonical file under review; exact-head CI remains the execution authority and this evidence record does not claim successful workflow execution until the exact-head jobs complete successfully.",
+        "2026-11-29: re-reviewed the container workflow after adding a Tuesday weekly schedule, staggered after Monday operational recovery. The publish job remains gated by github.event_name == push, so schedule events cannot publish or sign images.",
+        "2026-11-29: reviewed the final workflow with Tuesday weekly scan, push-only publish authority, complete evidence validation, and bounded failure-context/conditional-upload handling in both container verification and rollback recovery jobs."
       ],
       "findings": [
         {
@@ -78,13 +80,13 @@
     },
     {
       "path": ".github/workflows/operational-recovery.yml",
-      "gitObjectId": "91507335e7ee61bff248b43220a096c2c66dffce",
-      "sha256": "ba14dd923124c0f9d77f636c609f9fca4cf4b2f3865a9187fce8d4f4a8b50aed",
-      "lines": 101,
+      "gitObjectId": "2ddc82f7d272044289c41182193366420c87dade",
+      "sha256": "ac518f3e1be4d68e52b127d36c1d2e99508349a606aa43db2e0f8ecb6ffe89da",
+      "lines": 127,
       "reviewedRanges": [
         {
           "startLine": 1,
-          "endLine": 101
+          "endLine": 127
         }
       ],
       "findingDisposition": "no-confirmed-findings",
@@ -96,7 +98,8 @@
         "2026-08-15: re-reviewed after adding an exact-lock npm ci --ignore-scripts dependency install before the recovery authority test. The step is required for the new TypeScript RpcClient fixture, retains read-only repository permissions and pinned actions, executes no lifecycle scripts, and does not alter the Docker restore, RPO/RTO, evidence-upload or production activation boundaries.",
         "2026-08-23: re-reviewed after adding the protected staging recovery collector, collector policy/test and governed workflow to pull-request trigger coverage. Trigger-only change; exact-head checkout, pinned actions, read-only permissions, synthetic restore, RPO/RTO checks and artifact boundary remain unchanged. The file now has 99 lines.",
         "2026-09-06: re-reviewed after adding both fixed tenant-scoped registry fragments to pull-request trigger coverage. This is a trigger-only change ensuring registry-authority edits cannot bypass Scheduled Operational Recovery; read-only permissions, exact-head checkout, pinned actions, recovery authority command, isolated PostgreSQL/Redis restore, RPO/RTO enforcement, evidence upload and production activation boundaries are unchanged. The file now has 101 lines.",
-        "2026-09-18: re-reviewed the complete workflow for the Node 24 GitHub Actions migration. Only immutable action commit pins and version annotations changed; workflow triggers, permissions, exact-head/source selection, fail-closed guards, artifact/evidence semantics, production/staging authority boundaries and security controls remain unchanged. No mutable action reference, insecure Node fallback, product behavior, deploy authorization or launch authority was introduced."
+        "2026-09-18: re-reviewed the complete workflow for the Node 24 GitHub Actions migration. Only immutable action commit pins and version annotations changed; workflow triggers, permissions, exact-head/source selection, fail-closed guards, artifact/evidence semantics, production/staging authority boundaries and security controls remain unchanged. No mutable action reference, insecure Node fallback, product behavior, deploy authorization or launch authority was introduced.",
+        "2026-11-29: re-reviewed the updated recovery workflow. Successful restore now requires all four bounded evidence files; early failure preserves only source SHA, run identity and step outcomes; upload is conditional on actual evidence. The workflow remains isolated and synthetic and does not mutate staging or production."
       ],
       "findings": []
     },
@@ -141,27 +144,28 @@
     },
     {
       "path": ".github/workflows/secret-scanning.yml",
-      "gitObjectId": "e67aa817b31c82f8636c69bcdfadf0958372e01e",
-      "sha256": "7c493bb3e53cbdb86a50f4afb1a571c525037d9ed6bd80426405aeea1c9336f6",
-      "lines": 62,
+      "gitObjectId": "e91d28df7630d0e9b5039fbd2968854fe8a7f1c2",
+      "sha256": "d9668d94c7fd5388f1906c4498e0373432750a1e16baf48baef81a6a84736d16",
+      "lines": 66,
       "reviewedRanges": [
         {
           "startLine": 1,
-          "endLine": 62
+          "endLine": 66
         }
       ],
       "findingDisposition": "no-confirmed-findings",
       "reviewNotes": [
         "Main, pull-request, daily and manual triggers; read-only permissions; exact-head full-history checkout; disabled credential persistence; pinned actions; permanent secret authority and tests; exact evidence SHA propagation; and always-uploaded redacted evidence were reviewed.",
         "No confirmed defect was found in this file; baseline identity correctness and scanner implementation remain governed by their own pending semantic-review paths.",
-        "2026-09-18: re-reviewed the complete workflow for the Node 24 GitHub Actions migration. Only immutable action commit pins and version annotations changed; workflow triggers, permissions, exact-head/source selection, fail-closed guards, artifact/evidence semantics, production/staging authority boundaries and security controls remain unchanged. No mutable action reference, insecure Node fallback, product behavior, deploy authorization or launch authority was introduced."
+        "2026-09-18: re-reviewed the complete workflow for the Node 24 GitHub Actions migration. Only immutable action commit pins and version annotations changed; workflow triggers, permissions, exact-head/source selection, fail-closed guards, artifact/evidence semantics, production/staging authority boundaries and security controls remain unchanged. No mutable action reference, insecure Node fallback, product behavior, deploy authorization or launch authority was introduced.",
+        "2026-11-29: re-reviewed after adding successful-scan evidence validation and conditional upload. Full-history exact-head scanning, read-only permissions, immutable action pins, redaction, 30-day retention and failure upload behavior remain enforced; the workflow does not weaken the scan or permit secrets in artifacts."
       ],
       "findings": []
     },
     {
       "path": "scripts/production-host-supply-chain-policy.mjs",
-      "gitObjectId": "cc4c17849500766a8df34b83be443dec5aac76e4",
-      "sha256": "c4da7eb161eae8074658136f29d755441cce8a3c1bf3308096e9248e2a1e15eb",
+      "gitObjectId": "c37665d1a4475e043f8f8fe2ec7e626b8ad1c94f",
+      "sha256": "1c98c2b4993087fec69ba596c3561342dd714bfc2ce72236da0fcfb8e2e04e52",
       "lines": 629,
       "reviewedRanges": [
         {
@@ -177,7 +181,8 @@
         "2026-09-21: re-reviewed the complete 615-line policy after separating the immutable production-documentation readiness contract from the governed host-preflight runtime probe. Production deployment documentation remains pinned to the loopback /api/health endpoint, while host preflight must use RUNTIME_HEALTH_URL with curl --fail/--silent/--show-error, bounded timeout and deterministic retries. The staging promotion policy separately constrains admissible runtime health URLs; no fail-open, arbitrary-host, mutable image, deployment authorization or Production mutation authority is introduced.",
         "2026-10-07: re-reviewed after the OpenSSL 3.5.9 supply-chain recovery was reconstructed onto current main. The host-policy authority now binds the fixed OpenSSL runtime and remains fail-closed; no deployment, exchange or launch authority is introduced.",
         "2026-10-07: re-reviewed the policy after changing rollback authority from the PR base SHA to a governed immutable runtime-image release SHA plus exact GHCR manifest digest. The policy now requires evidence-backed rollback selection and digest equality while retaining fail-closed provenance and publication dependencies; no source reconstruction or deployment authority is introduced.",
-        "2026-10-07: re-reviewed the final rollback contract after adding explicit policy requirements for the governed runtime-image evidence path, release SHA, image digest equality and baked-commit binding. This makes the immutable-artifact authority enforceable by the permanent policy itself, not only by the workflow checker."
+        "2026-10-07: re-reviewed the final rollback contract after adding explicit policy requirements for the governed runtime-image evidence path, release SHA, image digest equality and baked-commit binding. This makes the immutable-artifact authority enforceable by the permanent policy itself, not only by the workflow checker.",
+        "2026-11-29: re-reviewed the exact host policy after moving both Alpine runtime OpenSSL package pins to the currently available v3.24 x86_64 release 3.5.9-r1. Exact package pinning, digest-pinned base image, fail-closed host verification and no-deploy authority remain unchanged."
       ],
       "findings": []
     }

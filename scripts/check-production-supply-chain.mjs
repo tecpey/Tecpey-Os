@@ -44,7 +44,7 @@ const workflows = fs.readdirSync(".github/workflows")
 const immutableAlpineRuntime =
   "node:22.23.2-alpine3.24@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32";
 const pinnedOpenSslUpgrade =
-  "RUN apk add --no-cache --upgrade libcrypto3=3.5.9-r0 libssl3=3.5.9-r0";
+  "RUN apk add --no-cache --upgrade libcrypto3=3.5.9-r1 libssl3=3.5.9-r1";
 
 requireText(dockerfile, "@sha256:", "Docker base image must be digest-pinned");
 requireText(
@@ -101,6 +101,42 @@ reject(
   /NEXT_PUBLIC_GIT_COMMIT/,
   "Health must not trust a runtime-overridable public Git commit",
 );
+requireText(containerWorkflow, "schedule:", "container supply chain must run a recurring package-freshness and vulnerability scan");
+requireText(containerWorkflow, "- cron: '17 3 * * 2'", "container supply chain must run weekly after the operational recovery drill");
+requireText(containerWorkflow, "if: ${{ github.event_name == 'push' }}", "scheduled supply-chain scans must never publish images");
+for (const token of [
+  "      - name: Verify immutable container evidence",
+  "test -s artifacts/container/image-digest.txt",
+  "test -s artifacts/container/image-inspect.json",
+  "test -s artifacts/container/sbom.spdx.json",
+  "test -s artifacts/container/trivy.json",
+  "      - name: Preserve container failure diagnostics",
+  "failure-context.txt",
+  "        if: ${{ always() && hashFiles('artifacts/container/**') != '' }}",
+  "      - name: Verify bounded recovery evidence",
+  "test -s artifacts/container-recovery/result.json",
+  "test -s artifacts/container-recovery/backup-digests.sha256",
+  "test -s artifacts/container-recovery/previous-image-digest.txt",
+  "test -s artifacts/container-recovery/rollback-image-digest.txt",
+  "test -s artifacts/container-recovery/previous-baked-commit.txt",
+  "test -s artifacts/container-recovery/source-migration.log",
+  "test -s artifacts/container-recovery/restored-migration.log",
+  "steps.build_final_runtime_image.outcome",
+  "steps.generate_spdx_sbom.outcome",
+  "steps.trivy_vulnerability_gate.outcome",
+  "steps.build_candidate_image.outcome",
+  "steps.verify_previous_image.outcome",
+  "steps.restore_volumes.outcome",
+  "      - name: Preserve recovery failure diagnostics",
+  "        if: ${{ always() && hashFiles('artifacts/container-recovery/**') != '' }}",
+]) {
+  requireText(
+    containerWorkflow,
+    token,
+    `container workflow is missing bounded evidence/failure contract token: ${token}`,
+  );
+}
+
 for (const contract of [
   "TECPEY_BUILD_COMMIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}",
   'TECPEY_BUILD_COMMIT_SHA=$CANDIDATE_SHA',
