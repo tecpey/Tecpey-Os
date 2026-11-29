@@ -6,7 +6,7 @@ The production Alpine runtime first used `libcrypto3/libssl3=3.5.8-r0`; PR #745 
 
 ## Additional dependency-security finding
 
-The repository remained on Next.js `16.3.8` after the October 8 merge. Subsequent October and November 2026 advisories affect versions in that range; upgrade the exact `next` runtime dependency and lockfile to `16.4.6`, which includes the November 3 security fixes and the November 9 stable follow-up release. Keep Node.js 22, React 19, the lockfile integrity values, and the musl-specific SWC binary aligned.
+The repository remained on Next.js `16.3.8` after the October 8 merge. The October 14 critical SVG/Image Optimization advisory lists versions through `16.4.0`, but its stated RCE condition is glibc-based Linux; the pinned production container is Alpine/musl and the lockfile already resolves `sharp` to `0.35.5`, the advisory's documented workaround. This is a version-range match, not evidence of confirmed exploitability in the current container. The November 3 security release fixes seven moderate advisories through `16.4.4`; several are feature-conditional. Source review found no Edge runtime declaration, no `use cache`/`unstable_cache` use, and no route that forwards an upstream `Response` unchanged, so those specific paths are not established as reachable. Upgrade the exact `next` runtime dependency and lockfile to `16.4.6` for patched 16.x Active LTS currency and defense in depth. Keep Node.js 22, React 19, lockfile integrity values, and musl-specific SWC binary aligned.
 
 ## Secret-scanning resilience finding
 
