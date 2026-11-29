@@ -101,6 +101,10 @@ reject(
   /NEXT_PUBLIC_GIT_COMMIT/,
   "Health must not trust a runtime-overridable public Git commit",
 );
+requireText(containerWorkflow, "schedule:", "container supply chain must run a recurring package-freshness and vulnerability scan");
+requireText(containerWorkflow, "- cron: '17 3 * * 2'", "container supply chain must run weekly after the operational recovery drill");
+requireText(containerWorkflow, "if: ${{ github.event_name == 'push' }}", "scheduled supply-chain scans must never publish images");
+
 for (const contract of [
   "TECPEY_BUILD_COMMIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}",
   'TECPEY_BUILD_COMMIT_SHA=$CANDIDATE_SHA',
