@@ -202,7 +202,7 @@
     {
       "path": "scripts/check-production-supply-chain.mjs",
       "gitObjectId": "736b23d6ed8507bd9b21903e5ec4fbb6c1b1a528",
-      "sha256": "a7730075192458cffcecbd55ef930d86f00497ca8abef6206be8b2ab423a5fc8",
+      "sha256": "feff22410a355d1c2dc0127cb903cc7a2d03bfa457775bd510deabc7b1f9d369",
       "lines": 202,
       "reviewedRanges": [
         {
