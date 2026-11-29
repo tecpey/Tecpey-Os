@@ -8,6 +8,12 @@ The production Alpine runtime first used `libcrypto3/libssl3=3.5.8-r0`; PR #745 
 
 The repository remained on Next.js `16.3.8` after the October 8 merge. Subsequent October and November 2026 advisories affect versions in that range; upgrade the exact `next` runtime dependency and lockfile to `16.4.6`, which includes the November 3 security fixes and the November 9 stable follow-up release. Keep Node.js 22, React 19, the lockfile integrity values, and the musl-specific SWC binary aligned.
 
+## Secret-scanning resilience finding
+
+The November 8 scheduled full-history scan failed before Gitleaks started: GitHub returned HTTP 504 while serving the checksum-pinned Gitleaks 8.30.1 release archive. The scanner had no bounded retry policy, and the unconditional artifact upload then emitted a second failure because the scan had not produced files.
+
+The scanner now retries both immutable downloads with bounded timeouts and retry windows, preserves only a small non-secret failure-context record when no scan result exists, verifies required redacted result files on successful completion, and uploads evidence only when evidence exists. The exact Gitleaks version, release commit, archive/config SHA-256 checks, redaction, full-history scope and exact-head binding remain unchanged.
+
 ## Remediation contract
 
 - Preserve the digest-pinned Node Alpine base image.
