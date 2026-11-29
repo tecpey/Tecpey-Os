@@ -14,6 +14,10 @@ The November 8 scheduled full-history scan failed before Gitleaks started: GitHu
 
 The scanner now retries both immutable downloads with bounded timeouts and retry windows, preserves only a small non-secret failure-context record when no scan result exists, verifies required redacted result files on successful completion, and uploads evidence only when evidence exists. The exact Gitleaks version, release commit, archive/config SHA-256 checks, redaction, full-history scope and exact-head binding remain unchanged.
 
+## Repository merge-governance gap
+
+The active `Protect main` ruleset currently requires only the `Quality Checks` status context and sets `required_approving_review_count: 0` with no named required reviewers. The supply-chain, secret-scanning, recovery, tenant-RLS and browser/security workflows are therefore not mandatory merge gates under the repository ruleset, even though they are valuable CI signals. This PR does not mutate repository settings. Until the owner explicitly approves a ruleset change, this remediation is held to the stricter operational bar: every exact-head workflow must pass and an independent reviewer must approve the same head before any merge.
+
 ## Remediation contract
 
 - Preserve the digest-pinned Node Alpine base image.
