@@ -14,6 +14,10 @@ The November 8 scheduled full-history scan failed before Gitleaks started: GitHu
 
 The scanner now retries both immutable downloads with bounded timeouts and retry windows, preserves only a small non-secret failure-context record when no scan result exists, verifies required redacted result files on successful completion, and uploads evidence only when evidence exists. The exact Gitleaks version, release commit, archive/config SHA-256 checks, redaction, full-history scope and exact-head binding remain unchanged.
 
+## Recurring vulnerability and package-freshness detection
+
+The operational recovery drill runs weekly on Monday and caught the Alpine pin drift, but it does not perform the Trivy runtime-library vulnerability gate. The container supply-chain workflow previously ran only on pull requests and pushes, so new CVEs disclosed after a successful release could remain unscanned until another code change. The workflow now runs a separate weekly scan on Tuesday; its publish job remains restricted to `push` events, so scheduled scans build, generate SBOM, scan and exercise rollback without publishing or signing a new release image.
+
 ## Repository merge-governance gap
 
 The active `Protect main` ruleset currently requires only the `Quality Checks` status context and sets `required_approving_review_count: 0` with no named required reviewers. The supply-chain, secret-scanning, recovery, tenant-RLS and browser/security workflows are therefore not mandatory merge gates under the repository ruleset, even though they are valuable CI signals. This PR does not mutate repository settings. Until the owner explicitly approves a ruleset change, this remediation is held to the stricter operational bar: every exact-head workflow must pass and an independent reviewer must approve the same head before any merge.
