@@ -63,6 +63,32 @@ test("accepts the governed scheduled recovery contract", () => {
   assert.deepEqual(evaluateOperationalRecoveryAuthority(valid), []);
 });
 
+test("requires bounded recovery evidence and non-cascading failure artifacts", () => {
+  assert.match(valid.workflow, /Verify bounded recovery evidence/);
+  assert.match(valid.workflow, /Preserve failure diagnostics/);
+  assert.match(valid.workflow, /failure-context\.txt/);
+  const unconditionalUpload = valid.workflow.replace(
+    "if: ${{ always() && hashFiles('artifacts/container-recovery/**') != '' }}",
+    "if: ${{ always() }}",
+  );
+  assert.equal(
+    evaluateOperationalRecoveryAuthority({ ...valid, workflow: unconditionalUpload }).includes(
+      "recovery evidence upload must be conditional on an existing artifact",
+    ),
+    true,
+  );
+  const noFailureContext = valid.workflow.replace(
+    /      - name: Preserve failure diagnostics[\s\S]*?(?=\n      - name: Upload bounded recovery evidence)/,
+    "",
+  );
+  assert.equal(
+    evaluateOperationalRecoveryAuthority({ ...valid, workflow: noFailureContext }).some(
+      (failure) => failure.includes("Preserve failure diagnostics"),
+    ),
+    true,
+  );
+});
+
 test("rejects removal of the schedule and exact-head assertion", () => {
   const workflow = valid.workflow
     .replace("schedule:", "disabled_schedule:")
