@@ -39,7 +39,7 @@ test("workflow rejects checkout, permission, redaction and evidence weakening", 
     ],
     [
       workflow.replace("        if: ${{ always() && hashFiles('artifacts/secret-scanning/**') != '' }}", "        if: ${{ success() }}"),
-      /upload even after scan failure/,
+      /upload when it exists after scan failure/,
     ],
     [
       workflow.replace(
@@ -67,7 +67,7 @@ test("runner rejects floating tools, broad output and incomplete history", () =>
       /artifact_dir/,
     ],
     [runner.replace("  --redact \\", "  --no-redact \\"), /redact/],
-    [runner.replace("--retry 5 --retry-delay 2 --retry-max-time 90", "--retry 0"), /retry/],
+    [runner.replace("--retry 5 --retry-delay 2 --retry-max-time 90", "--retry 0"), /retries/],
     [runner.replace("trap cleanup EXIT", "# cleanup trap removed"), /failure-context/],
     [runner.replace("  --log-opts='--all' \\", "  --log-opts='HEAD~1..HEAD' \\"), /log-opts/],
     [
