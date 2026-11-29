@@ -250,8 +250,8 @@
     },
     {
       "path": "scripts/check-secret-scanning-authority.mjs",
-      "gitObjectId": "2be2a21761646714077fde8d0ae556c0c7f6db59",
-      "sha256": "e272f4850014c5d981605943ade80cf1b29e67d521e6b2c4076c298a80d16e9d",
+      "gitObjectId": "c786cbfad573e8567da82a4b5dca6dea76f85f39",
+      "sha256": "8e649492f904a930403d9b1caad80aa19781a3408d94f20fb059531a8fc59890",
       "lines": 210,
       "reviewedRanges": [
         {
@@ -260,7 +260,8 @@
         }
       ],
       "reviewNotes": [
-        "2026-11-29: line-by-line review confirms the scanner authority checker is a read-only static validator for exact-head checkout, full-history scope, immutable tool/config pins, SHA-256 checks, bounded retries, redaction, policy tests and evidence upload; it performs no network or runtime mutation itself."
+        "2026-11-29: line-by-line review confirms the scanner authority checker is a read-only static validator for exact-head checkout, full-history scope, immutable tool/config pins, SHA-256 checks, bounded retries, redaction, policy tests and evidence upload; it performs no network or runtime mutation itself.",
+        "2026-11-29: re-reviewed the final error wording and policy guard after CI showed the negative test required the explicit failure-context artifact name. This changes only the diagnostic message; retry, cleanup, redaction and evidence contracts remain unchanged."
       ],
       "findings": [],
       "findingDisposition": "no-confirmed-findings"
