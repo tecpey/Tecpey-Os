@@ -110,11 +110,11 @@ jobs:
         run: |
           mkdir -p artifacts/container-recovery
           {
-            printf 'source_sha=%s\\n' "$RECOVERY_SHA"
-            printf 'run_id=%s\\n' "$GITHUB_RUN_ID"
-            printf 'run_attempt=%s\\n' "$GITHUB_RUN_ATTEMPT"
-            printf 'build_image_outcome=%s\\n' "$BUILD_OUTCOME"
-            printf 'restore_outcome=%s\\n' "$RESTORE_OUTCOME"
+            printf 'source_sha=%s\n' "$RECOVERY_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'run_attempt=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'build_image_outcome=%s\n' "$BUILD_OUTCOME"
+            printf 'restore_outcome=%s\n' "$RESTORE_OUTCOME"
           } > artifacts/container-recovery/failure-context.txt
 
       - name: Upload bounded recovery evidence
