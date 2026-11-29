@@ -149,7 +149,22 @@
         "2026-10-07: re-reviewed after supply-chain remediation on current main. The exact package pins now include next 16.3.8, sharp 0.35.5 and source-map-js 1.2.2; the lockfile was regenerated with npm 10 and the change remains security-only. No release authority, runtime capability, deployment or product activation was introduced.",
         "2026-11-29: re-reviewed the exact package manifest after upgrading only the direct Next.js dependency to 16.4.6. Scripts, Node/npm engine constraints, overrides and release/activation authority are unchanged; exact lockfile resolution and registry integrity are separately checked by npm ci in exact-head CI. Existing P2 npm-config mutation finding B01A-P2-002 is unchanged; no new finding is claimed."
       ],
-      "findings": []
+      "findings": [
+        {
+          "id": "B01A-P2-002",
+          "severity": "P2",
+          "line": 191,
+          "attackPath": "A developer invoking install:safe or ci:safe transitively runs npm:registry:fix, which changes persistent npm registry configuration and removes proxy settings outside the repository.",
+          "affectedInvariant": "Repository convenience commands should not silently mutate persistent host package-manager configuration.",
+          "evidence": "package.json line 191 uses npm config set/delete before repository-scoped install commands.",
+          "fixOwner": "developer-experience",
+          "verificationRequirement": "Replace persistent npm config mutation with command-scoped registry/proxy inputs or an explicit opt-in repair command, then prove normal ci:safe execution leaves user npm configuration unchanged.",
+          "disposition": "tracked-debt",
+          "remediation": [
+            "https://github.com/tecpey/Tecpey-Os/issues/156"
+          ]
+        }
+      ]
     },
     {
       "path": "scripts/audit-repository-hygiene.mjs",
