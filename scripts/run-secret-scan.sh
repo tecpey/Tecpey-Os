@@ -45,7 +45,7 @@ record_failure() {
 
 cleanup() {
   local status="$?"
-  record_failure "$status"
+  record_failure "$status" || true
   rm -rf -- "$temporary_directory"
   return "$status"
 }
