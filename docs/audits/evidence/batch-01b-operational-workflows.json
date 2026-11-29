@@ -30,13 +30,13 @@
   "files": [
     {
       "path": ".github/workflows/container-supply-chain.yml",
-      "gitObjectId": "501418c870a3492d609ec4130e934d6e0b5bb632",
-      "sha256": "94dd401fb85d65bfea4083aab87e521a74b3c17eba0a453733180435009be5a8",
-      "lines": 330,
+      "gitObjectId": "6402885f98cd8e26d02a69f23f66e8dba45ccff1",
+      "sha256": "550f19272a46e904e7b7efb6933913687cfbcddda4910d6c4a164adccb6c237b",
+      "lines": 389,
       "reviewedRanges": [
         {
           "startLine": 1,
-          "endLine": 330
+          "endLine": 389
         }
       ],
       "findingDisposition": "confirmed-findings-recorded",
@@ -44,7 +44,8 @@
         "2026-10-07: exact-head static re-review at the current reviewed workflow blob; the prior rollback-repair commit 71ad1fada7b28a670de117eaf44f7a98382c9343 is superseded by the current evidence record. The workflow is a canonical 3-job Container Supply Chain structure with unconditional pull_request coverage, main-push publication, read-only default permissions, exact-head checkout, commit-pinned actions, fail-closed vulnerability gating, immutable rollback evidence binding and publication dependency on verify+recovery.",
         "2026-10-07: rollback recovery was repaired to consume docs/launch/generated/runtime-image-digest-evidence-20260826.json, derive the governed release SHA and image digest, verify the pulled GHCR RepoDigest equals the governed digest, verify the artifact-baked commit, and retain the immutable rollback evidence before the provenance-bound rollback drill. Historical source reconstruction and mutable latest/main rollback tags remain prohibited.",
         "2026-10-07: the workflow blob recorded above is the canonical file under review; exact-head CI remains the execution authority and this evidence record does not claim successful workflow execution until the exact-head jobs complete successfully.",
-        "2026-11-29: re-reviewed the container workflow after adding a Tuesday weekly schedule, staggered after Monday operational recovery. The publish job remains gated by github.event_name == push, so schedule events cannot publish or sign images."
+        "2026-11-29: re-reviewed the container workflow after adding a Tuesday weekly schedule, staggered after Monday operational recovery. The publish job remains gated by github.event_name == push, so schedule events cannot publish or sign images.",
+        "2026-11-29: reviewed the final workflow with Tuesday weekly scan, push-only publish authority, complete evidence validation, and bounded failure-context/conditional-upload handling in both container verification and rollback recovery jobs."
       ],
       "findings": [
         {
