@@ -155,7 +155,7 @@ export function secretScanningRunnerFindings(runnerSource, baseline) {
     findings.push("scanner downloads must use bounded transient-failure retries");
   }
   if (!runnerSource.includes("trap cleanup EXIT") || !runnerSource.includes("failure-context.json")) {
-    findings.push("scanner must preserve bounded failure diagnostics and cleanup on early exit");
+    findings.push("scanner must preserve a bounded failure-context artifact and cleanup on early exit");
   }
   if (runnerSource.includes("--no-redact")) {
     findings.push("secret scanner must never disable redaction");
