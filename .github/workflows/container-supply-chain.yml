@@ -40,6 +40,8 @@ on:
       - .github/workflows/**
   push:
     branches: [main]
+  schedule:
+    - cron: '17 3 * * 2'
 
 permissions:
   contents: read
