@@ -32,6 +32,28 @@ rm -f \
   "$artifact_dir/result.json" \
   "$artifact_dir/scan.log"
 
+scan_stage="gitleaks-release-download"
+
+record_failure() {
+  local status="$?"
+  if [[ "$status" -ne 0 && ! -s "$artifact_dir/result.json" ]]; then
+    printf '{"schemaVersion":1,"status":"incomplete","sourceSha":"%s","stage":"%s","exitCode":%d}\n' \
+      "$expected_sha" "$scan_stage" "$status" > "$artifact_dir/failure-context.json"
+  fi
+  return "$status"
+}
+trap record_failure EXIT
+
+download_with_retry() {
+  local url="$1"
+  local output="$2"
+  curl --fail --silent --show-error --location \
+    --retry 5 --retry-delay 2 --retry-max-time 90 \
+    --connect-timeout 15 --max-time 120 \
+    --proto '=https' --tlsv1.2 \
+    "$url" --output "$output"
+}
+
 temporary_directory="$(mktemp -d)"
 trap 'rm -rf -- "$temporary_directory"' EXIT
 
@@ -40,10 +62,10 @@ readonly binary_path="$temporary_directory/gitleaks"
 readonly config_path="$temporary_directory/gitleaks-default.toml"
 readonly ignore_path="$temporary_directory/gitleaks.ignore"
 
-curl --fail --silent --show-error --location \
-  --proto '=https' --tlsv1.2 \
+scan_stage="gitleaks-release-download"
+download_with_retry \
   "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-  --output "$archive_path"
+  "$archive_path"
 printf '%s  %s\n' "$GITLEAKS_LINUX_X64_SHA256" "$archive_path" |
   sha256sum --check --status
 tar --no-same-owner -xzf "$archive_path" -C "$temporary_directory" gitleaks
@@ -52,13 +74,14 @@ if [[ "$("$binary_path" version)" != "$GITLEAKS_VERSION" ]]; then
   exit 2
 fi
 
-curl --fail --silent --show-error --location \
-  --proto '=https' --tlsv1.2 \
+scan_stage="default-config-download"
+download_with_retry \
   "https://raw.githubusercontent.com/gitleaks/gitleaks/${GITLEAKS_RELEASE_COMMIT}/config/gitleaks.toml" \
-  --output "$config_path"
+  "$config_path"
 printf '%s  %s\n' "$GITLEAKS_DEFAULT_CONFIG_SHA256" "$config_path" |
   sha256sum --check --status
 
+scan_stage="baseline-generation"
 node scripts/secret-scanning-baseline.mjs --output="$ignore_path"
 
 readonly detector_repository="$temporary_directory/detector"
@@ -73,6 +96,7 @@ printf 'github_token = "ghp_%s"\n' "$detector_tail" > "$detector_repository/fixt
 git -C "$detector_repository" add fixture.txt
 git -C "$detector_repository" commit --quiet -m "detector self-test"
 
+scan_stage="detector-self-test"
 detector_exit=0
 "$binary_path" git \
   --config "$config_path" \
@@ -103,6 +127,7 @@ process.stdout.write(findings[0].RuleID);
 NODE
 )"
 
+scan_stage="full-history-scan"
 scan_exit=0
 "$binary_path" git \
   --config "$config_path" \
@@ -118,6 +143,7 @@ scan_exit=0
   . > "$artifact_dir/scan.log" 2>&1 ||
   scan_exit=$?
 
+scan_stage="evidence-write"
 node scripts/write-secret-scan-evidence.mjs \
   --report="$artifact_dir/findings.redacted.json" \
   --output="$artifact_dir/result.json" \
