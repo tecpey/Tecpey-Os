@@ -284,6 +284,23 @@
       "findings": []
     },
     {
+      "path": "scripts/operational-recovery-authority-policy.mjs",
+      "gitObjectId": "f9b528f1852ae23a557876fad4e0a09dfd9313da",
+      "sha256": "a1c3f5ba9c4e00767be71096d637b54bf8f6a2640d31ae006bc974297ec2a57b",
+      "lines": 373,
+      "reviewedRanges": [
+        {
+          "startLine": 1,
+          "endLine": 373
+        }
+      ],
+      "reviewNotes": [
+        "2026-11-29: line-by-line review of the recovery workflow authority policy after adding fail-closed assertions for successful evidence completeness, failure-context preservation, and conditional artifact upload. Negative tests reject an unconditional upload and omission of failure diagnostics; no production/staging authority is added."
+      ],
+      "findings": [],
+      "findingDisposition": "no-confirmed-findings"
+    },
+    {
       "path": "scripts/repository-audit-manifest.mjs",
       "gitObjectId": "f1c4c62c486983adf057102885974d29043473ef",
       "sha256": "443322df4407460a3abd8eccb3c2496b0da13e02dfadadb2a6c2ea9ed31282eb",
