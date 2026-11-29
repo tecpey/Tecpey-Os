@@ -92,6 +92,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build final runtime image
+        id: build_final_runtime_image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -128,6 +129,7 @@ jobs:
           '
 
       - name: Generate SPDX SBOM for final image
+        id: generate_spdx_sbom
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
           image: tecpey-ci:${{ github.event.pull_request.head.sha || github.sha }}
@@ -135,6 +137,7 @@ jobs:
           output-file: artifacts/container/sbom.spdx.json
 
       - name: Reject HIGH or CRITICAL runtime vulnerabilities
+        id: trivy_vulnerability_gate
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: tecpey-ci:${{ github.event.pull_request.head.sha || github.sha }}
@@ -164,8 +167,33 @@ jobs:
             ' artifacts/container/trivy.json
           fi
 
+      - name: Verify immutable container evidence
+        if: ${{ success() }}
+        run: |
+          test -s artifacts/container/image-digest.txt
+          test -s artifacts/container/image-inspect.json
+          test -s artifacts/container/sbom.spdx.json
+          test -s artifacts/container/trivy.json
+
+      - name: Preserve container failure diagnostics
+        if: ${{ failure() }}
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BUILD_OUTCOME: ${{ steps.build_final_runtime_image.outcome }}
+          SBOM_OUTCOME: ${{ steps.generate_spdx_sbom.outcome }}
+          TRIVY_OUTCOME: ${{ steps.trivy_vulnerability_gate.outcome }}
+        run: |
+          mkdir -p artifacts/container
+          {
+            printf 'source_sha=%s\n' "$SOURCE_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'build_outcome=%s\n' "$BUILD_OUTCOME"
+            printf 'sbom_outcome=%s\n' "$SBOM_OUTCOME"
+            printf 'trivy_outcome=%s\n' "$TRIVY_OUTCOME"
+          } > artifacts/container/failure-context.txt
+
       - name: Upload immutable container evidence
-        if: ${{ always() }}
+        if: ${{ always() && hashFiles('artifacts/container/**') != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: container-supply-chain-${{ github.event.pull_request.head.sha || github.sha }}
@@ -194,6 +222,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
 
       - name: Build exact candidate image
+        id: build_candidate_image
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: docker build --build-arg "TECPEY_BUILD_COMMIT_SHA=$CANDIDATE_SHA" --target runner --tag "tecpey-candidate:$CANDIDATE_SHA" .
@@ -206,6 +235,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull and verify governed previous release image
+        id: verify_previous_image
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -231,14 +261,43 @@ jobs:
           bash scripts/test-container-image-rollback.sh "tecpey-candidate:$CANDIDATE_SHA" "tecpey-previous:$ROLLBACK_RELEASE_SHA"
 
       - name: Restore PostgreSQL and Redis persistent volumes
+        id: restore_volumes
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TECPEY_RECOVERY_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TECPEY_RECOVERY_RTO_SECONDS: '300'
         run: bash scripts/test-container-volume-recovery.sh "tecpey-candidate:$CANDIDATE_SHA"
 
+      - name: Verify bounded recovery evidence
+        if: ${{ success() }}
+        run: |
+          test -s artifacts/container-recovery/previous-image-digest.txt
+          test -s artifacts/container-recovery/rollback-image-digest.txt
+          test -s artifacts/container-recovery/previous-baked-commit.txt
+          test -s artifacts/container-recovery/result.json
+          test -s artifacts/container-recovery/backup-digests.sha256
+          test -s artifacts/container-recovery/source-migration.log
+          test -s artifacts/container-recovery/restored-migration.log
+
+      - name: Preserve recovery failure diagnostics
+        if: ${{ failure() }}
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BUILD_OUTCOME: ${{ steps.build_candidate_image.outcome }}
+          PREVIOUS_IMAGE_OUTCOME: ${{ steps.verify_previous_image.outcome }}
+          RESTORE_OUTCOME: ${{ steps.restore_volumes.outcome }}
+        run: |
+          mkdir -p artifacts/container-recovery
+          {
+            printf 'source_sha=%s\n' "$SOURCE_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'build_outcome=%s\n' "$BUILD_OUTCOME"
+            printf 'previous_image_outcome=%s\n' "$PREVIOUS_IMAGE_OUTCOME"
+            printf 'restore_outcome=%s\n' "$RESTORE_OUTCOME"
+          } > artifacts/container-recovery/failure-context.txt
+
       - name: Upload recovery evidence
-        if: ${{ always() }}
+        if: ${{ always() && hashFiles('artifacts/container-recovery/**') != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: container-recovery-${{ github.event.pull_request.head.sha || github.sha }}
