@@ -2,7 +2,7 @@
 
 ## Problem
 
-The production Alpine runtime was pinned to `libcrypto3=3.5.8-r0` and `libssl3=3.5.8-r0`. Alpine v3.24 advanced the live repository packages, causing the exact package install to fail during the container build and preventing SBOM, vulnerability and rollback evidence from being produced.
+The production Alpine runtime first used `libcrypto3/libssl3=3.5.8-r0`; PR #745 moved the pin to `3.5.9-r0`. Alpine v3.24 later advanced its x86_64 repository to `3.5.9-r1` (published November 18, 2026). The November 23 scheduled recovery run therefore failed because the pinned `3.5.9-r0` packages no longer matched the repository, stopping the image build before PostgreSQL/Redis recovery evidence could be produced.
 
 ## Additional dependency-security finding
 
@@ -15,6 +15,7 @@ The repository remained on Next.js `16.3.8` after the October 8 merge. Subsequen
 - Pin both OpenSSL runtime packages to `3.5.9-r1` consistently across Dockerfile and supply-chain policy guards.
 - Pin Next.js to `16.4.6` in `package.json` and `package-lock.json`, including `@next/env` and all optional SWC platform packages with npm registry integrity hashes.
 - Keep negative tests that reject unpinned OpenSSL installs and runtime-stage bypasses.
+- In scheduled recovery, validate required evidence after a successful restore and preserve a small failure-context artifact after earlier failures; do not let a missing-artifact upload create a second, misleading failure when the build itself has already failed.
 - Require exact-head container build, minimal rootless runtime verification, SPDX SBOM generation, HIGH/CRITICAL vulnerability rejection, rollback/volume-restore proof and immutable artifact upload.
 - Do not weaken upload failures or evidence checks to make CI pass.
 
