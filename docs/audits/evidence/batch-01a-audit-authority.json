@@ -201,18 +201,19 @@
     },
     {
       "path": "scripts/check-production-supply-chain.mjs",
-      "gitObjectId": "736b23d6ed8507bd9b21903e5ec4fbb6c1b1a528",
-      "sha256": "feff22410a355d1c2dc0127cb903cc7a2d03bfa457775bd510deabc7b1f9d369",
-      "lines": 202,
+      "gitObjectId": "dac60fe93a7285d391bfcb8929077a948a155bf5",
+      "sha256": "ee63039402e57114c0fa053efc0f1963a16cd916931dbf8b1493c91a4d5e02a4",
+      "lines": 234,
       "reviewedRanges": [
         {
           "startLine": 1,
-          "endLine": 202
+          "endLine": 234
         }
       ],
       "reviewNotes": [
         "2026-11-29: line-by-line review confirms the production supply-chain checker is a read-only static guard over the Dockerfile and container workflow; it binds the exact Alpine OpenSSL package versions and fail-closed publication/vulnerability policy, and grants no build, publish, host or deployment authority.",
-        "2026-11-29: re-reviewed the production supply-chain checker after adding a weekly scheduled Trivy/SBOM scan contract and a push-only publication assertion. Scheduled execution is verification-only and cannot publish/sign an image."
+        "2026-11-29: re-reviewed the production supply-chain checker after adding a weekly scheduled Trivy/SBOM scan contract and a push-only publication assertion. Scheduled execution is verification-only and cannot publish/sign an image.",
+        "2026-11-29: reviewed the final checker contract for weekly scheduled scans, push-only publishing, complete container/SBOM/Trivy evidence, complete recovery evidence, failure-context records, and conditional uploads across both jobs."
       ],
       "findings": [],
       "findingDisposition": "no-confirmed-findings"
