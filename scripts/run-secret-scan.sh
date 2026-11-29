@@ -35,14 +35,20 @@ rm -f \
 scan_stage="gitleaks-release-download"
 
 record_failure() {
-  local status="$?"
+  local status="$1"
   if [[ "$status" -ne 0 && ! -s "$artifact_dir/result.json" ]]; then
     printf '{"schemaVersion":1,"status":"incomplete","sourceSha":"%s","stage":"%s","exitCode":%d}\n' \
       "$expected_sha" "$scan_stage" "$status" > "$artifact_dir/failure-context.json"
   fi
   return "$status"
 }
-trap record_failure EXIT
+
+cleanup() {
+  local status="$?"
+  record_failure "$status"
+  rm -rf -- "$temporary_directory"
+  return "$status"
+}
 
 download_with_retry() {
   local url="$1"
@@ -55,7 +61,7 @@ download_with_retry() {
 }
 
 temporary_directory="$(mktemp -d)"
-trap 'rm -rf -- "$temporary_directory"' EXIT
+trap cleanup EXIT
 
 readonly archive_path="$temporary_directory/gitleaks.tar.gz"
 readonly binary_path="$temporary_directory/gitleaks"
