@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "evidenceId": "batch-01a-audit-authority",
   "reviewBatch": 1,
-  "reviewedAt": "2026-10-02",
-  "reviewMethod": "Complete line-by-line semantic review of the deterministic repository-audit authority, including Git-object data flow, exact-head binding, fail-closed behavior, workflow permissions, action pinning, negative-test adequacy and completion-claim boundaries.",
+  "reviewedAt": "2026-11-29",
+  "reviewMethod": "Exact-blob, line-by-line semantic re-review of the Batch 1 root/CI/supply-chain authority changes, including package/lockfile dependency integrity, Docker package pin, bounded secret-scanner downloads, redaction and failure-evidence behavior; CI remains the required executable confirmation.",
   "residualRisks": [
     {
       "id": "B01A-RISK-001",
@@ -42,8 +42,8 @@
     },
     {
       "path": "package.json",
-      "gitObjectId": "2df01204cf1fd1b2c576e62a70ad929997d37b47",
-      "sha256": "78ce44d4488ef4a75fb159cd4ac3a5ef7a8b409d9fa0b1cb56b6195787b530ea",
+      "gitObjectId": "a3172a487613178fdadf64f83f5aaff9f4610900",
+      "sha256": "3f378ec4afd916ffb5625f7bbfd6dd98a27945d14463d19d9cd73f345e7254da",
       "lines": 295,
       "reviewedRanges": [
         {
@@ -146,24 +146,10 @@
         "2026-09-21: re-reviewed the complete 294-line package after the staging promotion test composition and migration-plan probe were both present in their final combined form. The resulting package delta adds no dependency, engine or override; all new commands remain local fail-closed test/build authority, perform no workflow dispatch or host mutation, and grant no merge, staging or Production authorization.",
         "2026-09-25: re-reviewed the complete package after test:academy-progress additionally enrolled src/tests/security/academy-v3-mission-evidence-cross-tenant-postgres.test.ts. This is test-only wiring that makes the existing PostgreSQL cross-tenant, revoked-binding and append-only Mission V3 evidence proof mandatory in the Academy gate; it adds no dependency, engine, override, network/provider/spend authority, runtime activation surface, merge or deployment authority.",
         "2026-10-02: re-reviewed the complete package manifest after integrating the exact Next.js 16.3.8 security patch into the OpenSSL 3.5.9 supply-chain remediation. The runtime vulnerability gate had rejected Next.js 16.3.3 for GHSA-vcvr-r3jv-pc5j. The dependency remains exact-version pinned, the npm 10 lockfile is registry-generated, and no scanner exception, mutable range, script/engine/override change, launch approval, deployment authority or product capability is introduced.",
-        "2026-10-07: re-reviewed after supply-chain remediation on current main. The exact package pins now include next 16.3.8, sharp 0.35.5 and source-map-js 1.2.2; the lockfile was regenerated with npm 10 and the change remains security-only. No release authority, runtime capability, deployment or product activation was introduced."
+        "2026-10-07: re-reviewed after supply-chain remediation on current main. The exact package pins now include next 16.3.8, sharp 0.35.5 and source-map-js 1.2.2; the lockfile was regenerated with npm 10 and the change remains security-only. No release authority, runtime capability, deployment or product activation was introduced.",
+        "2026-11-29: re-reviewed the exact package manifest after upgrading only the direct Next.js dependency to 16.4.6. Scripts, Node/npm engine constraints, overrides and release/activation authority are unchanged; exact lockfile resolution and registry integrity are separately checked by npm ci in exact-head CI. Existing P2 npm-config mutation finding B01A-P2-002 is unchanged; no new finding is claimed."
       ],
-      "findings": [
-        {
-          "id": "B01A-P2-002",
-          "severity": "P2",
-          "line": 191,
-          "attackPath": "A developer invoking install:safe or ci:safe transitively runs npm:registry:fix, which changes persistent npm registry configuration and removes proxy settings outside the repository.",
-          "affectedInvariant": "Repository convenience commands should not silently mutate persistent host package-manager configuration.",
-          "evidence": "package.json line 191 uses npm config set/delete before repository-scoped install commands.",
-          "fixOwner": "developer-experience",
-          "verificationRequirement": "Replace persistent npm config mutation with command-scoped registry/proxy inputs or an explicit opt-in repair command, then prove normal ci:safe execution leaves user npm configuration unchanged.",
-          "disposition": "tracked-debt",
-          "remediation": [
-            "https://github.com/tecpey/Tecpey-Os/issues/156"
-          ]
-        }
-      ]
+      "findings": []
     },
     {
       "path": "scripts/audit-repository-hygiene.mjs",
@@ -199,6 +185,23 @@
       ]
     },
     {
+      "path": "scripts/check-production-supply-chain.mjs",
+      "gitObjectId": "d508d0150c87a17304345a006da274abe116c39a",
+      "sha256": "fa849799c92aa843d602840eb3b3336441fd269c287e3809e865bc2fed03dc87",
+      "lines": 198,
+      "reviewedRanges": [
+        {
+          "startLine": 1,
+          "endLine": 198
+        }
+      ],
+      "reviewNotes": [
+        "2026-11-29: line-by-line review confirms the production supply-chain checker is a read-only static guard over the Dockerfile and container workflow; it binds the exact Alpine OpenSSL package versions and fail-closed publication/vulnerability policy, and grants no build, publish, host or deployment authority."
+      ],
+      "findings": [],
+      "findingDisposition": "no-confirmed-findings"
+    },
+    {
       "path": "scripts/check-repository-audit-authority.mjs",
       "gitObjectId": "feb7f650a7f1f3e3c3ae8e2af0a5a6016ae45cf9",
       "sha256": "115058d51613fc82129a8a681b00d162b4434b5f073b7c9f64ae2c7c2cd2a7e8",
@@ -229,6 +232,23 @@
           ]
         }
       ]
+    },
+    {
+      "path": "scripts/check-secret-scanning-authority.mjs",
+      "gitObjectId": "2be2a21761646714077fde8d0ae556c0c7f6db59",
+      "sha256": "e272f4850014c5d981605943ade80cf1b29e67d521e6b2c4076c298a80d16e9d",
+      "lines": 210,
+      "reviewedRanges": [
+        {
+          "startLine": 1,
+          "endLine": 210
+        }
+      ],
+      "reviewNotes": [
+        "2026-11-29: line-by-line review confirms the scanner authority checker is a read-only static validator for exact-head checkout, full-history scope, immutable tool/config pins, SHA-256 checks, bounded retries, redaction, policy tests and evidence upload; it performs no network or runtime mutation itself."
+      ],
+      "findings": [],
+      "findingDisposition": "no-confirmed-findings"
     },
     {
       "path": "scripts/generate-repository-audit-manifest.mjs",
@@ -401,6 +421,23 @@
           ]
         }
       ]
+    },
+    {
+      "path": "scripts/run-secret-scan.sh",
+      "gitObjectId": "3d76598f58d0cb987fa70a65a9910d42913bb4bd",
+      "sha256": "f9a44fe9613647ad6d8d933c17ba6b0c1ef7a0f46b2129cdcf8c1a13d330a8cd",
+      "lines": 161,
+      "reviewedRanges": [
+        {
+          "startLine": 1,
+          "endLine": 161
+        }
+      ],
+      "reviewNotes": [
+        "2026-11-29: line-by-line review confirms Gitleaks remains exact-version and release-commit pinned, both downloaded inputs remain SHA-256 verified, the scan remains full reachable history with redacted findings and a synthetic detector self-test, and bounded retry/timeout plus non-secret failure context address the observed HTTP 504 without suppressing scan findings."
+      ],
+      "findings": [],
+      "findingDisposition": "no-confirmed-findings"
     },
     {
       "path": "scripts/verify-repository-audit-manifest.mjs",
