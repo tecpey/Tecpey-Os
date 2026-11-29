@@ -11,6 +11,7 @@ const EXPECTED_STEPS = [
   "Verify permanent secret-scanning authority",
   "Run secret-scanning policy tests",
   "Scan all reachable Git history",
+  "Verify redacted immutable evidence",
   "Upload redacted immutable evidence",
 ];
 
@@ -94,7 +95,8 @@ export function secretScanningWorkflowFindings(workflowSource) {
       "secret scanner must receive the exact source SHA",
     ],
     ["        run: bash scripts/run-secret-scan.sh", "governed secret scanner is missing"],
-    ["        if: ${{ always() }}", "redacted evidence must upload even after scan failure"],
+    ["        run: test -s artifacts/secret-scanning/result.json && test -s artifacts/secret-scanning/findings.redacted.json", "successful scans must produce redacted immutable evidence"],
+    ["        if: ${{ always() && hashFiles('artifacts/secret-scanning/**') != '' }}", "redacted evidence must upload when it exists after scan failure"],
     [
       `          name: secret-scanning-${EXACT_SHA_EXPRESSION}`,
       "artifact name must include the exact source SHA",
@@ -148,6 +150,12 @@ export function secretScanningRunnerFindings(runnerSource, baseline) {
   }
   if (!runnerSource.includes("github-pat")) {
     findings.push("detector self-test must require the github-pat rule");
+  }
+  if (!runnerSource.includes("--retry 5 --retry-delay 2 --retry-max-time 90")) {
+    findings.push("scanner downloads must use bounded transient-failure retries");
+  }
+  if (!runnerSource.includes("trap cleanup EXIT") || !runnerSource.includes("failure-context.json")) {
+    findings.push("scanner must preserve bounded failure diagnostics and cleanup on early exit");
   }
   if (runnerSource.includes("--no-redact")) {
     findings.push("secret scanner must never disable redaction");
